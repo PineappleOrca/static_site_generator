@@ -23,10 +23,16 @@ class TestTextNode(unittest.TestCase):
         node2 = TextNode("This is a text node", TextType.LINK)
         self.assertNotEqual(node, node2)
 
-    def text_eq_2(self):
+    def test_eq_2(self):
         node = TextNode("", TextType.BOLD)
         node2 = TextNode("", TextType.BOLD)
         self.assertEqual(node, node2)
+
+    def test_repr(self):
+        node = TextNode("This is a text node", "text", "www.cricinfo.com")
+        my_string = f"TextNode({node.text}, {node.text_type}, {node.url})"
+        self.assertEqual(my_string, node.__repr__())
+
 
 
 if __name__ == "__main__":

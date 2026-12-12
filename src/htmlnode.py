@@ -8,4 +8,13 @@ class HTMLNode:
     def to_html(self):
         raise NotImplementedError
 
-    def props_to_html(self):
+    def props_to_html(self) -> str:
+        my_string = ""
+        if not self.props:
+            return ""
+        for key in self.props:
+            my_string += f"{key}={self.props[key]} "
+        return my_string
+
+    def __repr__(self) -> None:
+        return f"HTMLNode({self.tag}, {self.value}, {self.children}, {self.props})"
