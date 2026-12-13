@@ -13,8 +13,26 @@ class HTMLNode:
         if not self.props:
             return ""
         for key in self.props:
-            my_string += f"{key}={self.props[key]} "
+            my_string += f' {key}="{self.props[key]}"'
         return my_string
 
     def __repr__(self) -> None:
         return f"HTMLNode({self.tag}, {self.value}, {self.children}, {self.props})"
+
+class LeafNode(HTMLNode):
+    def __init__(self, tag: str, value: str, props: dict[str, str] = None) -> None:
+        super().__init__(tag, value, None, props)
+    
+    def to_html(self):
+        if not self.value:
+            raise ValueError
+        if not self.tag:
+            return self.value
+        props_html = self.props_to_html()
+        return f"<{self.tag}{props_html}>{self.value}</{self.tag}>"
+
+    def __repr__(self) -> None:
+        return f"LeafNode({self.tag}, {self.value}, {self.props})"
+
+    
+    
