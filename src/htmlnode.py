@@ -34,5 +34,24 @@ class LeafNode(HTMLNode):
     def __repr__(self) -> None:
         return f"LeafNode({self.tag}, {self.value}, {self.props})"
 
+class ParentNode(HTMLNode):
+    def __init__(self, tag: str, children: list[LeafNode], props: dict[str, str] = None) -> None:
+        super().__init__(tag, None, children, props)
+
+    def to_html(self):
+        if not self.tag:
+            raise ValueError("There is a missing tag from the tags, please pass in a tag!")
+        if not self.children:
+            raise ValueError("Children nodes have to be defined for a ParentNode, please pass a list of children!")
+        construct = ""
+        for child in self.children:
+            construct += child.to_html()
+        html_string = f"<{self.tag}>" + construct + f"</{self.tag}>"
+        return html_string
+ 
+
+
+
+
     
     
