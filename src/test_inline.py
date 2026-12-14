@@ -1,5 +1,7 @@
 import unittest
 from inline import split_nodes_delimiter
+from inline import extract_markdown_links
+from inline import extract_markdown_images
 from textnode import TextNode, TextType
 
 
@@ -118,3 +120,17 @@ class TestInline(unittest.TestCase):
         new_nodes = split_nodes_delimiter([node], '**', TextType.CODE)
         answer = []
         self.assertEqual(new_nodes, answer)
+
+    # Testing extract Markdown Images
+    def test_markdown_images(self) -> None:
+        text = "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+        output = extract_markdown_images(text)
+        self.assertEqual(output, [("rick roll", "https://i.imgur.com/aKaOqIh.gif"), ("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg")])
+
+    # Testing extract Markdown Links
+    def test_markdown_lines(self) -> None:
+        text = text = "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
+        output = extract_markdown_links(text)
+        self.assertEqual(output, [("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")]
+
+)
