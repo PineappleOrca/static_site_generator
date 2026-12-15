@@ -36,7 +36,21 @@ def extract_markdown_links(text: str) -> list[tuple]:
     return my_list
 
 def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
-    pass
+    my_list = []
+    for node in old_nodes:
+        matches = extract_markdown_images(node.text)
+        if matches is None:
+            my_list.append(node.text)
+        else:
+            sections = node.text.split(matches[0][0])
+            print(sections)
 
 def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
     pass
+
+node = [TextNode(
+        "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
+        TextType.TEXT,
+    )]
+
+split_nodes_image(node)
