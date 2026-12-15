@@ -34,8 +34,9 @@ def extract_markdown_links(text: str) -> list[tuple]:
     for i in range(len(matches)):
         my_list.append((matches[i], links[i]))
     return my_list
-#print(extract_markdown_images(text = "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
-#))
 
-print(extract_markdown_links(text = "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
-))
+def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
+    pass
+
+def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
+    pass
