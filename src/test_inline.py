@@ -170,13 +170,222 @@ class TestInline(unittest.TestCase):
         self.assertListEqual([], new_nodes)
 
     def test_split_link_at_start(self) -> None:
-        pass 
+        node = TextNode(
+            "[to boot dev](https://www.boot.dev) is a great place to learn",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
+                TextNode(" is a great place to learn", TextType.TEXT),
+            ],
+            new_nodes,
+        )
 
     def test_split_link_at_end(self) -> None:
-        pass
+        node = TextNode(
+            "Learn to code at [to boot dev](https://www.boot.dev)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("Learn to code at ", TextType.TEXT),
+                TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
+            ],
+            new_nodes,
+        )
 
     def test_split_link_in_middle(self) -> None:
-        pass
+        node = TextNode(
+            "Learn to code at [to boot dev](https://www.boot.dev) today",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("Learn to code at ", TextType.TEXT),
+                TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
+                TextNode(" today", TextType.TEXT),
+            ],
+            new_nodes,
+        )
 
     def test_split_link_with_image(self) -> None:
-        pass
+        node = TextNode(
+            "This is a link [to boot dev](https://www.boot.dev) and an image ![image](https://i.imgur.com/zjjcJKZ.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("This is a link ", TextType.TEXT),
+                TextNode("to boot dev", TextType.LINK, "https://www.boot.dev"),
+                TextNode(
+                    " and an image ![image](https://i.imgur.com/zjjcJKZ.png)",
+                    TextType.TEXT,
+                ),
+            ],
+            new_nodes,
+        )
+
+    def test_split_images_beside_each_other(self) -> None:
+        node = TextNode(
+            "![one](https://i.imgur.com/1.png)![two](https://i.imgur.com/2.png)![three](https://i.imgur.com/3.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("one", TextType.IMAGE, "https://i.imgur.com/1.png"),
+                TextNode("two", TextType.IMAGE, "https://i.imgur.com/2.png"),
+                TextNode("three", TextType.IMAGE, "https://i.imgur.com/3.png"),
+            ],
+            new_nodes,
+        )
+
+    def test_split_links_beside_each_other(self) -> None:
+        node = TextNode(
+            "[one](https://one.com)[two](https://two.com)[three](https://three.com)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("one", TextType.LINK, "https://one.com"),
+                TextNode("two", TextType.LINK, "https://two.com"),
+                TextNode("three", TextType.LINK, "https://three.com"),
+            ],
+            new_nodes,
+        )
+
+    def test_split_images_adjacent_with_text_between(self) -> None:
+        node = TextNode(
+            "start ![one](https://i.imgur.com/1.png) middle ![two](https://i.imgur.com/2.png) end",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("start ", TextType.TEXT),
+                TextNode("one", TextType.IMAGE, "https://i.imgur.com/1.png"),
+                TextNode(" middle ", TextType.TEXT),
+                TextNode("two", TextType.IMAGE, "https://i.imgur.com/2.png"),
+                TextNode(" end", TextType.TEXT),
+            ],
+            new_nodes,
+        )
+
+    def test_split_links_adjacent_with_text_between(self) -> None:
+        node = TextNode(
+            "start [one](https://one.com) middle [two](https://two.com) end",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode("start ", TextType.TEXT),
+                TextNode("one", TextType.LINK, "https://one.com"),
+                TextNode(" middle ", TextType.TEXT),
+                TextNode("two", TextType.LINK, "https://two.com"),
+                TextNode(" end", TextType.TEXT),
+            ],
+            new_nodes,
+        )
+
+    def test_split_images_no_images(self) -> None:
+        node = TextNode("This is just plain text", TextType.TEXT)
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual([node], new_nodes)
+
+    def test_split_links_no_links(self) -> None:
+        node = TextNode("This is just plain text", TextType.TEXT)
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual([node], new_nodes)
+
+    def test_split_nodes_non_text_node(self) -> None:
+        node = TextNode("bold text", TextType.BOLD)
+        self.assertListEqual([node], split_nodes_image([node]))
+        self.assertListEqual([node], split_nodes_link([node]))
+        self.assertListEqual([node], split_nodes_delimiter([node], "`", TextType.CODE))
+
+    def test_split_nodes_delimiter_malformed_markdown(self) -> None:
+        node = TextNode("This is `unclosed code", TextType.TEXT)
+        with self.assertRaises(Exception):
+            split_nodes_delimiter([node], "`", TextType.CODE)
+
+    def test_split_nodes_delimiter_not_found(self) -> None:
+        node = TextNode("This text has no delimiter", TextType.TEXT)
+        new_nodes = split_nodes_delimiter([node], "**", TextType.BOLD)
+        self.assertListEqual([node], new_nodes)
+
+    def test_split_images_malformed_markdown(self) -> None:
+        node = TextNode("This is broken ![image](https://i.imgur.com/zjjcJKZ.png", TextType.TEXT)
+        self.assertListEqual([node], split_nodes_image([node]))
+
+    def test_split_links_malformed_markdown(self) -> None:
+        node = TextNode("This is broken [link](https://www.boot.dev", TextType.TEXT)
+        self.assertListEqual([node], split_nodes_link([node]))
+
+    def test_stray_markdown_markers_stay_plain_text(self) -> None:
+        node = TextNode("This has a stray ![ and ]( in it", TextType.TEXT)
+        self.assertListEqual([node], split_nodes_image([node]))
+        self.assertListEqual([node], split_nodes_link([node]))
+
+    def test_split_link_with_multiple_images(self) -> None:
+        node = TextNode(
+            "start ![one](https://i.imgur.com/1.png) middle ![two](https://i.imgur.com/2.png) then [link](https://www.boot.dev) end",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual(
+            [
+                TextNode(
+                    "start ![one](https://i.imgur.com/1.png) middle ![two](https://i.imgur.com/2.png) then ",
+                    TextType.TEXT,
+                ),
+                TextNode("link", TextType.LINK, "https://www.boot.dev"),
+                TextNode(" end", TextType.TEXT),
+            ],
+            new_nodes,
+        )
+
+    def test_split_image_at_start(self) -> None:
+        node = TextNode(
+            "![image](https://i.imgur.com/zjjcJKZ.png) is at the start",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" is at the start", TextType.TEXT),
+            ],
+            new_nodes,
+        )
+
+    def test_split_image_at_end(self) -> None:
+        node = TextNode(
+            "The image is at the end ![image](https://i.imgur.com/zjjcJKZ.png)",
+            TextType.TEXT,
+        )
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual(
+            [
+                TextNode("The image is at the end ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+            ],
+            new_nodes,
+        )
+
+    def test_split_does_not_find_delimiter_raises(self) -> None:
+        from unittest.mock import patch
+
+        node = TextNode("Some markdown text", TextType.TEXT)
+        with patch("inline.extract_markdown_images", return_value=[("missing", "https://example.com")]):
+            with self.assertRaises(ValueError):
+                split_nodes_image([node])
+        with patch("inline.extract_markdown_links", return_value=[("missing", "https://example.com")]):
+            with self.assertRaises(ValueError):
+                split_nodes_link([node])

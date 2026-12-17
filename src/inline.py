@@ -43,6 +43,8 @@ def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
         for image in images:
             alt, url = image
             parts = remaining_text.split(f"![{alt}]({url})", 1)
+            if len(parts) != 2:
+                raise ValueError("Malformed markdown: could not split image")
             if len(parts[0]) > 0:
                 my_list.append(TextNode(parts[0], TextType.TEXT))
             my_list.append(TextNode(alt, TextType.IMAGE, url))
@@ -50,7 +52,6 @@ def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
         if len(remaining_text) > 0:
             my_list.append(TextNode(remaining_text, TextType.TEXT))
     return my_list
-            
             
 
 def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
@@ -62,14 +63,19 @@ def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
         if node.text == "":
             continue
         remaining_text = node.text
-        images = extract_markdown_links(node.text)
-        for image in images:
-            alt, url = image
-            parts = remaining_text.split(f"![{alt}]({url})", 1)
+        links = extract_markdown_links(node.text)
+        for link in links:
+            alt, url = link
+            parts = remaining_text.split(f"[{alt}]({url})", 1)
+            if len(parts) != 2:
+                raise ValueError("Malformed markdown: could not split link")
             if len(parts[0]) > 0:
                 my_list.append(TextNode(parts[0], TextType.TEXT))
-            my_list.append(TextNode(alt, TextType.IMAGE, url))
+            my_list.append(TextNode(alt, TextType.LINK, url))
             remaining_text = parts[1]
         if len(remaining_text) > 0:
             my_list.append(TextNode(remaining_text, TextType.TEXT))
     return my_list    
+
+def text_to_text_nodes(text: str) -> list[TextNode]:
+    pass
