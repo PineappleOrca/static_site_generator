@@ -19,38 +19,57 @@ def split_nodes_delimiter(old_nodes: list[TextNode], delimiter: str, text_type: 
                 final_list.append(TextNode(part, TextType.TEXT))
     return final_list      
 
-def extract_markdown_images(text: str) -> list[tuple]:
-    matches = re.findall(r"\[(.*?)\]", text)
-    links = re.findall(r"\((.*?)\)", text)
-    my_list = []
-    for i in range(len(matches)):
-        my_list.append((matches[i], links[i]))
-    return my_list
+def extract_markdown_images(text: str) -> list[tuple[str, str]]:
+    pattern = r"!\[([^\[\]]*)\]\(([^\(\)]*)\)"
+    matches = re.findall(pattern, text)
+    return matches
 
-def extract_markdown_links(text: str) -> list[tuple]:
-    matches = re.findall(r"\[(.*?)\]", text)
-    links = re.findall(r"\((.*?)\)", text)
-    my_list = []
-    for i in range(len(matches)):
-        my_list.append((matches[i], links[i]))
-    return my_list
+
+def extract_markdown_links(text: str) -> list[tuple[str, str]]:
+    pattern = r"(?<!!)\[([^\[\]]*)\]\(([^\(\)]*)\)"
+    matches = re.findall(pattern, text)
+    return matches
 
 def split_nodes_image(old_nodes: list[TextNode]) -> list[TextNode]:
     my_list = []
     for node in old_nodes:
-        matches = extract_markdown_images(node.text)
-        if matches is None:
-            my_list.append(node.text)
-        else:
-            sections = node.text.split(matches[0][0])
-            print(sections)
+        if node.text_type != TextType.TEXT:
+            my_list.append(node)
+            continue
+        if node.text == "":
+            continue
+        remaining_text = node.text
+        images = extract_markdown_images(node.text)
+        for image in images:
+            alt, url = image
+            parts = remaining_text.split(f"![{alt}]({url})", 1)
+            if len(parts[0]) > 0:
+                my_list.append(TextNode(parts[0], TextType.TEXT))
+            my_list.append(TextNode(alt, TextType.IMAGE, url))
+            remaining_text = parts[1]
+        if len(remaining_text) > 0:
+            my_list.append(TextNode(remaining_text, TextType.TEXT))
+    return my_list
+            
+            
 
 def split_nodes_link(old_nodes: list[TextNode]) -> list[TextNode]:
-    pass
-
-node = [TextNode(
-        "This is text with an ![image](https://i.imgur.com/zjjcJKZ.png) and another ![second image](https://i.imgur.com/3elNhQu.png)",
-        TextType.TEXT,
-    )]
-
-split_nodes_image(node)
+    my_list = []
+    for node in old_nodes:
+        if node.text_type != TextType.TEXT:
+            my_list.append(node)
+            continue
+        if node.text == "":
+            continue
+        remaining_text = node.text
+        images = extract_markdown_links(node.text)
+        for image in images:
+            alt, url = image
+            parts = remaining_text.split(f"![{alt}]({url})", 1)
+            if len(parts[0]) > 0:
+                my_list.append(TextNode(parts[0], TextType.TEXT))
+            my_list.append(TextNode(alt, TextType.IMAGE, url))
+            remaining_text = parts[1]
+        if len(remaining_text) > 0:
+            my_list.append(TextNode(remaining_text, TextType.TEXT))
+    return my_list    

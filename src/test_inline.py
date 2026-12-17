@@ -170,3 +170,13 @@ class TestInline(unittest.TestCase):
             TextNode(
                 "to youtube", TextType.LINK, "https://www.youtube.com/@bootdotdev"
             )], new_nodes)
+
+    def test_split_link_empty_text(self) -> None:
+        node = TextNode("", TextType.TEXT)
+        new_nodes = split_nodes_link([node])
+        self.assertListEqual([], new_nodes)
+
+    def test_split_image_empty_text(self) -> None:
+        node = TextNode("", TextType.TEXT)
+        new_nodes = split_nodes_image([node])
+        self.assertListEqual([], new_nodes)
