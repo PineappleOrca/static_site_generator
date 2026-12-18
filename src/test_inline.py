@@ -4,6 +4,7 @@ from inline import extract_markdown_links
 from inline import extract_markdown_images
 from inline import split_nodes_image
 from inline import split_nodes_link
+from inline import text_to_text_nodes
 from textnode import TextNode, TextType
 
 
@@ -389,3 +390,159 @@ class TestInline(unittest.TestCase):
         with patch("inline.extract_markdown_links", return_value=[("missing", "https://example.com")]):
             with self.assertRaises(ValueError):
                 split_nodes_link([node])
+
+    # Testing text_to_text_nodes
+    def test_text_to_text_nodes_plain_text(self) -> None:
+        self.assertListEqual(
+            [TextNode("This is just plain text", TextType.TEXT)],
+            text_to_text_nodes("This is just plain text"),
+        )
+
+    def test_text_to_text_nodes_empty_string(self) -> None:
+        self.assertListEqual([], text_to_text_nodes(""))
+
+    def test_text_to_text_nodes_bold(self) -> None:
+        self.assertListEqual(
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("bold text", TextType.BOLD),
+                TextNode(" here", TextType.TEXT),
+            ],
+            text_to_text_nodes("This is **bold text** here"),
+        )
+
+    def test_text_to_text_nodes_italic(self) -> None:
+        self.assertListEqual(
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("italic text", TextType.ITALIC),
+                TextNode(" here", TextType.TEXT),
+            ],
+            text_to_text_nodes("This is _italic text_ here"),
+        )
+
+    def test_text_to_text_nodes_code(self) -> None:
+        self.assertListEqual(
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("code", TextType.CODE),
+                TextNode(" here", TextType.TEXT),
+            ],
+            text_to_text_nodes("This is `code` here"),
+        )
+
+    def test_text_to_text_nodes_link(self) -> None:
+        self.assertListEqual(
+            [
+                TextNode("Learn to code at ", TextType.TEXT),
+                TextNode("boot dev", TextType.LINK, "https://www.boot.dev"),
+                TextNode(" today", TextType.TEXT),
+            ],
+            text_to_text_nodes(
+                "Learn to code at [boot dev](https://www.boot.dev) today"
+            ),
+        )
+
+    def test_text_to_text_nodes_image(self) -> None:
+        self.assertListEqual(
+            [
+                TextNode("Look at this ", TextType.TEXT),
+                TextNode("image", TextType.IMAGE, "https://i.imgur.com/zjjcJKZ.png"),
+                TextNode(" here", TextType.TEXT),
+            ],
+            text_to_text_nodes(
+                "Look at this ![image](https://i.imgur.com/zjjcJKZ.png) here"
+            ),
+        )
+
+    def test_text_to_text_nodes_all_delimiters(self) -> None:
+        text = "This is **bold**, _italic_, `code`, and a [link](https://www.boot.dev)"
+        self.assertListEqual(
+            [
+                TextNode("This is ", TextType.TEXT),
+                TextNode("bold", TextType.BOLD),
+                TextNode(", ", TextType.TEXT),
+                TextNode("italic", TextType.ITALIC),
+                TextNode(", ", TextType.TEXT),
+                TextNode("code", TextType.CODE),
+                TextNode(", and a ", TextType.TEXT),
+                TextNode("link", TextType.LINK, "https://www.boot.dev"),
+            ],
+            text_to_text_nodes(text),
+        )
+
+    def test_text_to_text_nodes_image_and_link(self) -> None:
+        text = "![one](https://i.imgur.com/1.png) and [two](https://two.com)"
+        self.assertListEqual(
+            [
+                TextNode("one", TextType.IMAGE, "https://i.imgur.com/1.png"),
+                TextNode(" and ", TextType.TEXT),
+                TextNode("two", TextType.LINK, "https://two.com"),
+            ],
+            text_to_text_nodes(text),
+        )
+
+    def test_text_to_text_nodes_adjacent_images_and_links(self) -> None:
+        text = "![one](https://i.imgur.com/1.png)![two](https://i.imgur.com/2.png)[three](https://three.com)"
+        self.assertListEqual(
+            [
+                TextNode("one", TextType.IMAGE, "https://i.imgur.com/1.png"),
+                TextNode("two", TextType.IMAGE, "https://i.imgur.com/2.png"),
+                TextNode("three", TextType.LINK, "https://three.com"),
+            ],
+            text_to_text_nodes(text),
+        )
+
+    def test_text_to_text_nodes_multiple_of_same_delimiter(self) -> None:
+        self.assertListEqual(
+            [
+                TextNode("one", TextType.BOLD),
+                TextNode(" and ", TextType.TEXT),
+                TextNode("two", TextType.BOLD),
+            ],
+            text_to_text_nodes("**one** and **two**"),
+        )
+
+    def test_text_to_text_nodes_delimiter_at_start_and_end(self) -> None:
+        self.assertListEqual(
+            [
+                TextNode("start", TextType.BOLD),
+                TextNode(" middle ", TextType.TEXT),
+                TextNode("end", TextType.ITALIC),
+            ],
+            text_to_text_nodes("**start** middle _end_"),
+        )
+
+    def test_text_to_text_nodes_underscore_in_link_url(self) -> None:
+        # The link is split out before italics are parsed, so an underscore
+        # in the URL must not be treated as an italic delimiter.
+        self.assertListEqual(
+            [
+                TextNode("link", TextType.LINK, "https://www.boot.dev/under_score"),
+            ],
+            text_to_text_nodes("[link](https://www.boot.dev/under_score)"),
+        )
+
+    def test_text_to_text_nodes_bold_inside_code_stays_code(self) -> None:
+        # Code is split before bold, so ** inside a code span is literal text.
+        self.assertListEqual(
+            [
+                TextNode("text with ", TextType.TEXT),
+                TextNode("code **not bold**", TextType.CODE),
+                TextNode(" here", TextType.TEXT),
+            ],
+            text_to_text_nodes("text with `code **not bold**` here"),
+        )
+
+    def test_text_to_text_nodes_italic_inside_bold_stays_bold(self) -> None:
+        # Bold is split before italic, so _ inside a bold span is left as-is.
+        self.assertListEqual(
+            [
+                TextNode("bold with _italic_ inside", TextType.BOLD),
+            ],
+            text_to_text_nodes("**bold with _italic_ inside**"),
+        )
+
+    def test_text_to_text_nodes_unclosed_delimiter_raises(self) -> None:
+        with self.assertRaises(Exception):
+            text_to_text_nodes("This is `unclosed code")
