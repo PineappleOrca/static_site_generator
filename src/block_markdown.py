@@ -14,15 +14,16 @@ def markdown_to_blocks(markdown: str) -> list[str]:
     return [block.strip() for block in blocks if block.strip() != ""]
 
 def block_to_block_type(markdown: str) -> BlockType:
-    if (markdown.startswith('#')) and (1 <= markdown.count('#') <= 6) and (" " in markdown) and (len(markdown.strip('#').strip(' ')) > 0): 
+    lines = markdown.split("\n")
+
+    if re.match(r"^#{1,6} .*\S", markdown):
         return BlockType.HEADING
-    elif markdown.startswith('```') and markdown.endswith('```'):
+    if len(lines) > 1 and lines[0] == "```" and lines[-1] == "```":
         return BlockType.CODE
-    elif markdown.startswith('>') and (len(markdown.strip('>')) > 0):
+    if all(line.startswith(">") for line in lines) and any(line[1:].strip() for line in lines):
         return BlockType.QUOTE
-    elif markdown.startswith('- '):
+    if all(line.startswith("- ") for line in lines):
         return BlockType.UOLIST
-    elif re.match(r'\d+\.', markdown):
+    if all(line.startswith(f"{i}. ") for i, line in enumerate(lines, start=1)):
         return BlockType.OLIST
-    else:
-        return BlockType.PARAGRAPH
+    return BlockType.PARAGRAPH
