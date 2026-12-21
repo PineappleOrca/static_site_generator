@@ -1,6 +1,6 @@
 from enum import Enum
 import re
-from htmlnode import HTMLNode
+from htmlnode import ParentNode
 
 class BlockType(Enum):
     PARAGRAPH = 'paragraph'
@@ -48,14 +48,14 @@ def markdown_to_html_node(markdown: str) -> HTMLNode:
                 pass
     return 0
 
-def markdown_to_html_heading(node: str) -> HTMLNode:
+def markdown_to_html_heading(node: str) -> ParentNode:
     node_stripped = node.lstrip('#')
     num_removed_lead = len(node) - len(node_stripped)
-    return HTMLNode(tag=f"h{num_removed_lead}", value=node_stripped)
+    return ParentNode(tag=f"h{num_removed_lead}", value=node_stripped)
 
-def markdown_to_html_quote(node: str) -> HTMLNode:
+def markdown_to_html_quote(node: str) -> ParentNode:
     quote = node.lstrip('> ')
-    return HTMLNode(tag=f"blockquote", value=quote)
+    return ParentNode(tag=f"blockquote", value=quote)
 
 
 print(markdown_to_html_heading('##### Some ## Text'))

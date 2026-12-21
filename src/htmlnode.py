@@ -35,7 +35,7 @@ class LeafNode(HTMLNode):
         return f"LeafNode({self.tag}, {self.value}, {self.props})"
 
 class ParentNode(HTMLNode):
-    def __init__(self, tag: str, children: list[LeafNode], props: dict[str, str] = None) -> None:
+    def __init__(self, tag: str, children: list[HTMLNode], props: dict[str, str] = None) -> None:
         super().__init__(tag, None, children, props)
 
     def to_html(self):
