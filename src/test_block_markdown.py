@@ -120,6 +120,90 @@ This is the same paragraph on a new line
         )
 
 
+    def test_headings(self):
+        md = """
+# Heading 1
+
+###### Heading 6 with **bold** and _italic_ text
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div><h1>Heading 1</h1><h6>Heading 6 with <b>bold</b> and <i>italic</i> text</h6></div>",
+        )
+
+    def test_quotes(self):
+        md = """
+> This is a quote
+> with **bold** text
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div><blockquote>This is a quote with <b>bold</b> text</blockquote></div>",
+        )
+
+    def test_unordered_list(self):
+        md = """
+- First item
+- Second item with `code`
+- Third item with a [link](https://www.boot.dev)
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            '<div><ul><li>First item</li><li>Second item with <code>code</code></li><li>Third item with a <a href="https://www.boot.dev">link</a></li></ul></div>',
+        )
+
+    def test_ordered_list(self):
+        md = """
+1. First item
+2. Second item with **bold**
+3. Third item with _italic_
+"""
+
+        node = markdown_to_html_node(md)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            "<div><ol><li>First item</li><li>Second item with <b>bold</b></li><li>Third item with <i>italic</i></li></ol></div>",
+        )
+
+    def test_mixed_blocks_wrapped_in_single_div(self):
+        md = """
+# Title
+
+A paragraph with a `code` span.
+
+> A quote
+
+- Item one
+- Item two
+
+1. Step one
+2. Step two
+
+![image](https://i.imgur.com/zjjcJKZ.png)
+"""
+
+        node = markdown_to_html_node(md)
+        self.assertEqual(node.tag, "div")
+        self.assertEqual(len(node.children), 6)
+        html = node.to_html()
+        self.assertEqual(
+            html,
+            '<div><h1>Title</h1><p>A paragraph with a <code>code</code> span.</p>'
+            '<blockquote>A quote</blockquote><ul><li>Item one</li><li>Item two</li></ul>'
+            '<ol><li>Step one</li><li>Step two</li></ol>'
+            '<p><img src="https://i.imgur.com/zjjcJKZ.png" alt="image"></p></div>',
+        )
+
     def test_codeblock(self):
         md = """
     ```

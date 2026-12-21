@@ -1,6 +1,9 @@
 from enum import Enum
 import re
-from htmlnode import ParentNode
+import textwrap
+from htmlnode import HTMLNode, LeafNode, ParentNode
+from inline import text_to_text_nodes
+from textnode import text_node_to_html_node
 
 class BlockType(Enum):
     PARAGRAPH = 'paragraph'
@@ -18,7 +21,7 @@ def block_to_block_type(markdown: str) -> BlockType:
     lines = markdown.split("\n")
     if re.match(r"^#{1,6} .*\S", markdown):
         return BlockType.HEADING
-    if len(lines) > 1 and lines[0].startswith("```") and lines[-1].endswith("```"):
+    if len(lines) > 1 and lines[0].strip() == "```" and lines[-1].strip() == "```":
         return BlockType.CODE
     if all(line.startswith(">") for line in lines) and any(line[1:].strip() for line in lines):
         return BlockType.QUOTE
@@ -30,9 +33,9 @@ def block_to_block_type(markdown: str) -> BlockType:
 
 def markdown_to_html_node(markdown: str) -> HTMLNode:
     blocks = markdown_to_blocks(markdown)
+    children = []
     for block in blocks:
         block_type = block_to_block_type(block)
-        print(f"Block: {block}, block_type: {block_type}")
         match block_type:
             case BlockType.HEADING:
                 node = markdown_to_html_heading(block)
@@ -41,40 +44,58 @@ def markdown_to_html_node(markdown: str) -> HTMLNode:
             case BlockType.QUOTE:
                 node = markdown_to_html_quote(block)
             case BlockType.OLIST:
-                pass
+                node = markdown_to_html_olist(block)
             case BlockType.UOLIST:
-                pass
+                node = markdown_to_html_uolist(block)
             case BlockType.CODE:
-                pass
-    return 0
+                node = markdown_to_html_code(block)
+            case _:
+                raise ValueError(f"Unknown block type: {block_type}")
+        children.append(node)
+    return ParentNode(tag="div", children=children)
 
 def markdown_to_html_heading(node: str) -> ParentNode:
-    node_stripped = node.lstrip('#')
-    num_removed_lead = len(node) - len(node_stripped)
-    return ParentNode(tag=f"h{num_removed_lead}", value=node_stripped)
+    level = len(node) - len(node.lstrip('#'))
+    text = node[level:].strip()
+    return ParentNode(tag=f"h{level}", children=text_to_children(text))
 
 def markdown_to_html_quote(node: str) -> ParentNode:
-    quote = node.lstrip('> ')
-    return ParentNode(tag=f"blockquote", value=quote)
+    parts = (line.lstrip('>').strip() for line in node.split("\n"))
+    quote = " ".join(part for part in parts if part)
+    return ParentNode(tag="blockquote", children=text_to_children(quote))
 
 def markdown_to_html_paragraph(node: str) -> ParentNode:
-
-    return ParentNode(tag=f"", value="")
+    text = " ".join(line.strip() for line in node.split("\n"))
+    return ParentNode(tag="p", children=text_to_children(text))
 
 def markdown_to_html_olist(node: str) -> ParentNode:
-    pass
+    items = []
+    for line in node.split("\n"):
+        text = re.sub(r"^\d+\.\s*", "", line)
+        items.append(ParentNode(tag="li", children=text_to_children(text)))
+    return ParentNode(tag="ol", children=items)
 
 def markdown_to_html_uolist(node: str) -> ParentNode:
-    pass
+    items = []
+    for line in node.split("\n"):
+        text = line[2:].strip()
+        items.append(ParentNode(tag="li", children=text_to_children(text)))
+    return ParentNode(tag="ul", children=items)
 
 def markdown_to_html_code(node: str) -> ParentNode:
-    pass
+    lines = node[3:-3].split("\n")
+    while lines and lines[0].strip() == "":
+        lines.pop(0)
+    while lines and lines[-1].strip() == "":
+        lines.pop()
+    text = textwrap.dedent("\n".join(lines))
+    if text:
+        text += "\n"
+    code = ParentNode(tag="code", children=[LeafNode(tag=None, value=text)])
+    return ParentNode(tag="pre", children=[code])
 
-def text_to_children(text: TextNode) -> list[HTMLNode]:
-    pass
-
-
-print(markdown_to_html_heading('##### Some ## Text'))
+def text_to_children(text: str) -> list[HTMLNode]:
+    return [text_node_to_html_node(node) for node in text_to_text_nodes(text)]
 
 md = """
 This is **bolded** paragraph

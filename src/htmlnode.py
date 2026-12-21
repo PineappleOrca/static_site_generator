@@ -24,11 +24,13 @@ class LeafNode(HTMLNode):
         super().__init__(tag, value, None, props)
     
     def to_html(self):
-        if not self.value:
+        if self.value is None:
             raise ValueError
         if not self.tag:
             return self.value
         props_html = self.props_to_html()
+        if self.tag in ("img", "br", "hr", "input", "meta", "link"):
+            return f"<{self.tag}{props_html}>"
         return f"<{self.tag}{props_html}>{self.value}</{self.tag}>"
 
     def __repr__(self) -> None:
