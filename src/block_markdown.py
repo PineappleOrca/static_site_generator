@@ -37,10 +37,9 @@ def markdown_to_html_node(markdown: str) -> HTMLNode:
             case BlockType.HEADING:
                 node = markdown_to_html_heading(block)
             case BlockType.PARAGRAPH:
-                node = 
-                pass
+                node = markdown_to_html_paragraph(block)
             case BlockType.QUOTE:
-                node = markdown_to_html_node(block)
+                node = markdown_to_html_quote(block)
             case BlockType.OLIST:
                 pass
             case BlockType.UOLIST:
@@ -61,6 +60,18 @@ def markdown_to_html_quote(node: str) -> ParentNode:
 def markdown_to_html_paragraph(node: str) -> ParentNode:
 
     return ParentNode(tag=f"", value="")
+
+def markdown_to_html_olist(node: str) -> ParentNode:
+    pass
+
+def markdown_to_html_uolist(node: str) -> ParentNode:
+    pass
+
+def markdown_to_html_code(node: str) -> ParentNode:
+    pass
+
+def text_to_children(text: TextNode) -> list[HTMLNode]:
+    pass
 
 
 print(markdown_to_html_heading('##### Some ## Text'))
