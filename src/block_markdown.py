@@ -35,8 +35,9 @@ def markdown_to_html_node(markdown: str) -> HTMLNode:
         print(f"Block: {block}, block_type: {block_type}")
         match block_type:
             case BlockType.HEADING:
-                node = markdown_to_html_node(block)
+                node = markdown_to_html_heading(block)
             case BlockType.PARAGRAPH:
+                node = 
                 pass
             case BlockType.QUOTE:
                 node = markdown_to_html_node(block)
@@ -56,6 +57,10 @@ def markdown_to_html_heading(node: str) -> ParentNode:
 def markdown_to_html_quote(node: str) -> ParentNode:
     quote = node.lstrip('> ')
     return ParentNode(tag=f"blockquote", value=quote)
+
+def markdown_to_html_paragraph(node: str) -> ParentNode:
+
+    return ParentNode(tag=f"", value="")
 
 
 print(markdown_to_html_heading('##### Some ## Text'))
