@@ -27,8 +27,4 @@ def generate_page(from_path, template_path, dest_path: str) -> None:
     with open(dest_path, "w") as file:
         file.write(html)
 
-from_path = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/content/index.md'
-template_path = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/template.html'
-dest_path = ''
-generate_page(from_path, template_path, dest_path)
 
