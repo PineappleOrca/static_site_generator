@@ -9,9 +9,12 @@ def main() -> None:
     #my_var = node.__repr__()
     source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/static'
     destination = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/public'
+    content_source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/content/index.md'
+    template_source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/template.html'
+    target_source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/public/index.html'
     delete_contents(destination)
     copy_contents(destination,[], [source])
-    
+    generate_page(content_source, template_source, target_source)
     
 
 def copy_contents(destination: str, visited_files, files_to_visit: list) -> None:
