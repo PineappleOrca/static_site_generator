@@ -2,15 +2,17 @@ from textnode import TextNode
 import os
 import shutil
 from pathlib import Path
+from generate_page import generate_page
 
-def main():
-    node = TextNode("This is some anchor text", "link", "https://www.boot.dev")
-    my_var = node.__repr__()
+def main() -> None:
+    #node = TextNode("This is some anchor text", "link", "https://www.boot.dev")
+    #my_var = node.__repr__()
     source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/static'
     destination = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/public'
     delete_contents(destination)
     copy_contents(destination,[], [source])
-    return my_var
+    
+    
 
 def copy_contents(destination: str, visited_files, files_to_visit: list) -> None:
     while files_to_visit:

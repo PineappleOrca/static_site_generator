@@ -1,3 +1,6 @@
+from block_markdown import markdown_to_html_node
+import os
+
 def extract_title(markdown: str) -> str:
     items = markdown.split('\n')
     for line in items:
@@ -10,5 +13,22 @@ def extract_title(markdown: str) -> str:
     raise Exception('The Title is missing from the markdown!')
 
 def generate_page(from_path, template_path, dest_path: str) -> None:
-    pass
+    print(f"Generating page from {from_path} to {dest_path} using {template_path}")
+    with open(from_path, 'r') as file:
+        from_md = file.read()
+    with open(template_path, 'r') as file:
+        from_template = file.read()
+    md_html_node = markdown_to_html_node(from_md)
+    md_html = md_html_node.to_html()
+    title = extract_title(from_md)   
+    html = from_template.replace('{{ Title }}', title)
+    html = html.replace('{{ Content }}', md_html)  
+    os.makedirs(dest_path)
+    with open(dest_path, "w") as file:
+        file.write(html)
+
+from_path = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/content/index.md'
+template_path = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/template.html'
+dest_path = ''
+generate_page(from_path, template_path, dest_path)
 
