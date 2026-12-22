@@ -23,7 +23,7 @@ def generate_page(from_path, template_path, dest_path: str) -> None:
     title = extract_title(from_md)   
     html = from_template.replace('{{ Title }}', title)
     html = html.replace('{{ Content }}', md_html)  
-    os.makedirs(dest_path)
+    os.makedirs(os.path.dirname(dest_path), exist_ok=True)
     with open(dest_path, "w") as file:
         file.write(html)
 
