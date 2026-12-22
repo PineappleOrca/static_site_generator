@@ -28,5 +28,11 @@ def generate_page(from_path, template_path, dest_path: str) -> None:
     with open(dest_path, "w") as file:
         file.write(html)
 
-def generate_pages_recursive(dir_parh_content, template_path, dest_dir_path: str) -> None:
-    pass
+def generate_pages_recursive(dir_path_content, template_path, dest_dir_path: str) -> None:
+    for entry in os.listdir(dir_path_content):
+        from_path = os.path.join(dir_path_content, entry)
+        if os.path.isdir(from_path):
+            generate_pages_recursive(from_path, template_path, os.path.join(dest_dir_path, entry))
+        elif os.path.isfile(from_path) and entry.endswith('.md'):
+            dest_path = os.path.join(dest_dir_path, entry[:-3] + '.html')
+            generate_page(from_path, template_path, dest_path)

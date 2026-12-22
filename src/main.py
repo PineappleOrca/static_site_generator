@@ -2,19 +2,19 @@ from textnode import TextNode
 import os
 import shutil
 from pathlib import Path
-from generate_page import generate_page
+from generate_page import generate_pages_recursive
 
 def main() -> None:
     #node = TextNode("This is some anchor text", "link", "https://www.boot.dev")
     #my_var = node.__repr__()
     source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/static'
     destination = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/public'
-    content_source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/content/index.md'
+    content_source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/content/'
     template_source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/template.html'
-    target_source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/public/index.html'
+    target_source = '/Users/kevin/Documents/Kevin/Programming/git_repos/bootdev/static_site_generator/public/'
     delete_contents(destination)
     copy_contents(destination,[], [source])
-    generate_page(content_source, template_source, target_source)
+    generate_pages_recursive(content_source, template_source, target_source)
     
 
 def copy_contents(destination: str, visited_files, files_to_visit: list) -> None:
