@@ -1,5 +1,6 @@
 from block_markdown import markdown_to_html_node
 import os
+from pathlib import Path
 
 def extract_title(markdown: str) -> str:
     items = markdown.split('\n')
@@ -27,4 +28,5 @@ def generate_page(from_path, template_path, dest_path: str) -> None:
     with open(dest_path, "w") as file:
         file.write(html)
 
-
+def generate_pages_recursive(dir_parh_content, template_path, dest_dir_path: str) -> None:
+    pass
