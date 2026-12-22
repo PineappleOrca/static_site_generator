@@ -97,24 +97,3 @@ def markdown_to_html_code(node: str) -> ParentNode:
 def text_to_children(text: str) -> list[HTMLNode]:
     return [text_node_to_html_node(node) for node in text_to_text_nodes(text)]
 
-md = """
-This is **bolded** paragraph
-text in a p
-tag here
-
-This is another paragraph with _italic_ text and `code` here
-
-"""
-#markdown_to_html_node(md)
-
-#Quote blocks should be surrounded by a <blockquote> tag.
-
-#Unordered list blocks should be surrounded by a <ul> tag, and each list item should be surrounded by a <li> tag.
-
-#Ordered list blocks should be surrounded by a <ol> tag, and each list item should be surrounded by a <li> tag.
-
-#Code blocks should be surrounded by a <code> tag nested inside a <pre> tag.
-
-#Headings should be surrounded by a <h1> to <h6> tag, depending on the number of # characters.
-
-#Paragraphs should be surrounded by a <p> tag. I removed the newlines and replaced them with spaces.

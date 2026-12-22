@@ -12,8 +12,3 @@ def extract_title(markdown: str) -> str:
 def generate_page(from_path, template_path, dest_path: str) -> None:
     pass
 
-print(extract_title('# Hello!'))
-print(extract_title('# Hello '))
-print(extract_title('## Hello'))
-print(extract_title('#winning'))
-#print(extract_title(''))
