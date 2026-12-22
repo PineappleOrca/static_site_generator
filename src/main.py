@@ -40,4 +40,4 @@ def delete_contents(destination: str) -> None:
 
 
 if __name__ == "__main__":
-    print(main())
+    main()
